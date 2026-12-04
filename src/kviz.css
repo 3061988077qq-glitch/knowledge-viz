@@ -1,0 +1,216 @@
+/* kviz v0.2 — 知识可视化零件库样式 */
+:root {
+  --kv-bg: var(--background-primary, #ffffff);
+  --kv-panel: var(--background-secondary, #f6f7f8);
+  --kv-text: var(--text-normal, #1f2328);
+  --kv-muted: var(--text-muted, #66707a);
+  --kv-line: var(--background-modifier-border, #e3e6ea);
+  --kv-grid: #c9d0d8;
+  --kv-i: #e8590c;      /* 第一列 / î / 正值 */
+  --kv-j: #1c7ed6;      /* 第二列 / ĵ / 负值 */
+  --kv-eig: #2b8a3e;    /* 特征向量 / 高亮 */
+  --kv-focus: #f08c00;
+  --kv-c3: #7048e8;     /* 第三条曲线 / 合力以外的第三种量 */
+  --kv-ink: var(--kv-text); /* 重力、主曲线这类“中性”量 */
+  --kv-radius: 8px;
+  --kv-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --kv-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --kv-bg: var(--background-primary, #1e1e1e);
+    --kv-panel: var(--background-secondary, #262626);
+    --kv-text: var(--text-normal, #dcddde);
+    --kv-muted: var(--text-muted, #9aa0a6);
+    --kv-line: var(--background-modifier-border, #363636);
+    --kv-grid: #4a5058;
+    --kv-i: #ff8a3d;
+    --kv-j: #4dabf7;
+    --kv-eig: #51cf66;
+    --kv-focus: #ffa94d;
+    --kv-c3: #9775fa;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--kv-bg); color: var(--kv-text); font-family: var(--kv-font); font-size: 15px; line-height: 1.6; }
+.kv-embedded, .kv-embedded body { background: transparent; }
+#kviz-root { max-width: 980px; margin: 0 auto; padding: 28px 24px 20px; }
+.kv-embedded #kviz-root { padding: 8px 4px 4px; }
+
+.kv-head h1 { font-size: 26px; line-height: 1.3; margin: 0 0 6px; font-weight: 650; letter-spacing: 0; }
+.kv-head .kv-intuition { margin: 0 0 20px; color: var(--kv-muted); font-size: 16px; }
+.kv-embedded .kv-head { display: none; }
+
+.kv-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 720px) { .kv-split { grid-template-columns: 1fr; } }
+
+.kv-canvas { background: var(--kv-panel); border-radius: var(--kv-radius); padding: 8px; }
+.kv-canvas svg { display: block; width: 100%; height: auto; }
+
+.kv-panel h3, .kv-section h3, .kv-ctrls h3 { font-size: 13px; font-weight: 600; color: var(--kv-muted); margin: 0 0 8px; }
+.kv-block { margin-bottom: 16px; }
+
+.kv-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 10px 12px; border-left: 2px solid var(--kv-text); border-right: 2px solid var(--kv-text); border-radius: 4px; }
+.kv-cell label { display: flex; justify-content: space-between; font-size: 12px; color: var(--kv-muted); }
+.kv-cell b { font-family: var(--kv-mono); font-size: 15px; font-weight: 600; }
+.kv-cell.c0 b { color: var(--kv-i); }
+.kv-cell.c1 b { color: var(--kv-j); }
+.kv-cell input[type=range] { width: 100%; margin: 2px 0 0; }
+.kv-cell.c0 input { accent-color: var(--kv-i); }
+.kv-cell.c1 input { accent-color: var(--kv-j); }
+
+.kv-read { font-size: 14px; margin: 0 0 6px; }
+.kv-read .n { font-family: var(--kv-mono); font-weight: 600; }
+.kv-read .i { color: var(--kv-i); } .kv-read .j { color: var(--kv-j); } .kv-read .e { color: var(--kv-eig); }
+.kv-note { font-size: 13px; color: var(--kv-muted); margin: 0; }
+
+.kv-formula { font-family: var(--kv-mono); font-size: 13.5px; background: var(--kv-panel); border-radius: 6px; padding: 8px 10px; overflow-x: auto; white-space: nowrap; }
+
+.kv-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv-btn { font: inherit; font-size: 13px; padding: 5px 11px; border: 1px solid var(--kv-line); background: var(--kv-bg); color: var(--kv-text); border-radius: 6px; cursor: pointer; }
+.kv-btn:hover { border-color: var(--kv-text); }
+.kv-btn.on { background: var(--kv-text); color: var(--kv-bg); border-color: var(--kv-text); }
+.kv-btn:disabled { opacity: .4; cursor: default; }
+select.kv-btn { padding: 4px 6px; }
+
+.kv-section { margin-top: 22px; }
+.kv-try { display: flex; flex-wrap: wrap; gap: 8px; }
+.kv-try .kv-btn { border-style: dashed; }
+.kv-say { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--kv-focus); background: var(--kv-panel); border-radius: 0 6px 6px 0; font-size: 14px; display: none; }
+.kv-say.show { display: block; }
+.kv-points { margin: 0; padding-left: 20px; }
+.kv-points li { margin: 2px 0; }
+
+.kv-error { border: 1px solid #e03131; color: #e03131; background: rgba(224, 49, 49, .06); padding: 12px 14px; border-radius: 6px; font-size: 14px; white-space: pre-wrap; margin: 10px 0; }
+.kv-foot { margin-top: 18px; font-size: 11px; color: var(--kv-muted); opacity: .7; }
+.kv-embedded .kv-foot { display: none; }
+
+/* 卷积 */
+.kv-conv-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; background: var(--kv-panel); border-radius: var(--kv-radius); padding: 14px 10px; }
+.kv-conv-row figure { margin: 0; text-align: center; }
+.kv-conv-row figcaption { font-size: 12px; color: var(--kv-muted); margin-top: 4px; }
+.kv-op { font-size: 22px; color: var(--kv-muted); }
+.kv-calc { font-family: var(--kv-mono); font-size: 13px; line-height: 1.7; background: var(--kv-panel); border-radius: 6px; padding: 8px 10px; margin-top: 12px; overflow-x: auto; }
+.kv-calc .t { white-space: nowrap; }
+.kv-calc .eq { font-weight: 700; color: var(--kv-focus); }
+.kv-ctrls { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 14px; align-items: flex-start; }
+.kv-ctrls > div > h3 { margin-bottom: 6px; }
+
+/* =====================================================================
+   0.2 通用零件：滑块、读数、坐标图、向量、公式
+   颜色一律走 --c（组件在元素上写 style="--c: var(--kv-i)"）
+   ===================================================================== */
+
+/* 公式（Temml → MathML） */
+.kv-tex math { font-size: 1.08em; }
+.kv-tex-block { display: block; margin: 6px 0; overflow-x: auto; overflow-y: hidden; }
+.kv-tex-block math { font-size: 1.18em; }
+.kv-tex-err { font-family: var(--kv-mono); font-size: 13px; color: #e03131; border-bottom: 1px dashed currentColor; }
+.kv-tex .kv-hl, .kv-tex [mathcolor] { font-weight: 600; }
+
+/* 滑块 */
+.kv-slider { --c: var(--kv-text); margin: 0 0 12px; }
+.kv-slider-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; color: var(--kv-muted); }
+.kv-slider-label { min-width: 0; }
+.kv-slider .kv-num { color: var(--c); font-size: 14.5px; }
+.kv-slider input[type=range] { display: block; width: 100%; margin: 3px 0 0; accent-color: var(--c); }
+
+/* 数字统一：等宽 + 表格数字，滚动时不抖 */
+.kv-num { font-family: var(--kv-mono); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 读数表 */
+.kv-readout { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin: 0 0 14px; }
+.kv-ro { --c: var(--kv-text); background: var(--kv-panel); border-radius: 6px; padding: 6px 10px 7px; border-top: 2px solid var(--c); min-width: 0; }
+.kv-ro dt { font-size: 12px; color: var(--kv-muted); line-height: 1.35; }
+.kv-ro dd { margin: 1px 0 0; font-size: 15.5px; color: var(--c); }
+.kv-ro[style*="--kv-text"], .kv-ro:not([style]) { border-top-color: var(--kv-line); }
+
+/* 勾选开关、图例 */
+.kv-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--kv-text); margin: 0 14px 6px 0; cursor: pointer; user-select: none; }
+.kv-toggle input { margin: 0; accent-color: var(--kv-text); }
+.kv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--kv-muted); margin: 6px 2px 0; }
+.kv-key { --c: var(--kv-text); display: inline-flex; align-items: center; gap: 6px; }
+.kv-key i { width: 16px; height: 3px; border-radius: 2px; background: var(--c); }
+
+/* 坐标图 */
+.kv-plotsvg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--kv-mono); }
+.kv-gridline { stroke: var(--kv-grid); stroke-width: 1; opacity: .45; }
+.kv-axis { stroke: var(--kv-muted); stroke-width: 1.25; opacity: .9; }
+.kv-tick { fill: var(--kv-muted); font-size: 11px; }
+.kv-axlabel { fill: var(--kv-muted); font-size: 12px; font-family: var(--kv-font); font-style: italic; }
+.kv-curve { --c: var(--kv-text); fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.kv-curve.thin { stroke-width: 1.75; }
+.kv-ghost { --c: var(--kv-muted); fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .55; }
+.kv-guide { --c: var(--kv-muted); stroke: var(--c); stroke-width: 1; stroke-dasharray: 3 3; opacity: .8; fill: none; }
+.kv-area { --c: var(--kv-i); fill: var(--c); fill-opacity: .16; stroke: var(--c); stroke-opacity: .55; stroke-width: 1; }
+.kv-area.neg { --c: var(--kv-j); }
+.kv-area.solid { fill-opacity: .28; }
+.kv-dot { --c: var(--kv-text); fill: var(--kv-bg); stroke: var(--c); stroke-width: 2.5; }
+.kv-dot.fill { fill: var(--c); }
+.kv-label { --c: var(--kv-text); fill: var(--c); font-size: 12.5px; font-family: var(--kv-mono); font-weight: 600; paint-order: stroke; stroke: var(--kv-panel); stroke-width: 4px; stroke-linejoin: round; }
+.kv-label.big { font-size: 15px; }
+
+/* 可拖动的点：实心 + 一圈光晕，鼠标放上去变大 */
+.kv-handle { --c: var(--kv-focus); cursor: grab; }
+.kv-handle .core { fill: var(--c); stroke: var(--kv-bg); stroke-width: 2; }
+.kv-handle .halo { fill: var(--c); fill-opacity: .16; transition: fill-opacity .15s; }
+.kv-handle:hover .halo, .kv-dragging .kv-handle .halo { fill-opacity: .32; }
+.kv-dragging, .kv-dragging .kv-handle { cursor: grabbing; }
+
+/* 向量（速度、力） */
+.kv-vec { --c: var(--kv-text); }
+.kv-vec line { stroke: var(--c); stroke-width: 3; stroke-linecap: round; }
+.kv-vec .kv-vec-head { fill: var(--c); }
+.kv-vec.part line { stroke-width: 2; stroke-dasharray: 5 4; stroke-linecap: butt; }
+.kv-vec.part .kv-vec-head { fill-opacity: .8; }
+
+/* 物理场景：地面、物体、弹簧 */
+.kv-ground { stroke: var(--kv-muted); stroke-width: 1.5; }
+.kv-hatch { stroke: var(--kv-muted); stroke-width: 1; opacity: .45; }
+.kv-body { --c: var(--kv-text); fill: var(--c); fill-opacity: .14; stroke: var(--c); stroke-width: 2; }
+.kv-body.solid { fill-opacity: .85; }
+.kv-spring { fill: none; stroke: var(--kv-muted); stroke-width: 2; stroke-linejoin: round; }
+.kv-trail { --c: var(--kv-text); fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; opacity: .7; }
+
+/* 图表堆叠：主图下面挂几张同步的小图 */
+.kv-stack { display: grid; gap: 10px; }
+.kv-plot { background: var(--kv-panel); border-radius: var(--kv-radius); padding: 8px 8px 4px; }
+.kv-plot > h4 { margin: 0 0 2px 4px; font-size: 12px; font-weight: 600; color: var(--kv-muted); }
+.kv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+@media (max-width: 720px) { .kv-pair { grid-template-columns: 1fr; } }
+
+/* 结论条：一句话把“现在发生了什么”说清楚 */
+.kv-verdict { --c: var(--kv-eig); font-size: 14px; padding: 7px 11px; border-radius: 6px; background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--kv-text); border-left: 3px solid var(--c); margin: 0 0 14px; }
+
+/* 能量条 */
+.kv-bars { display: grid; gap: 5px; margin: 0 0 14px; }
+.kv-bar { --c: var(--kv-text); display: grid; grid-template-columns: 52px 1fr 64px; align-items: center; gap: 8px; font-size: 12.5px; color: var(--kv-muted); }
+.kv-bar .track { height: 8px; border-radius: 4px; background: var(--kv-line); overflow: hidden; }
+.kv-bar .fill { display: block; height: 100%; background: var(--c); border-radius: 4px; }
+.kv-bar .kv-num { color: var(--c); text-align: right; font-size: 12.5px; }
+
+/* 播放条 */
+.kv-transport { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.kv-transport input[type=range] { flex: 1; accent-color: var(--kv-focus); }
+.kv-transport .kv-num { font-size: 13px; color: var(--kv-muted); min-width: 64px; text-align: right; }
+
+/* 单位圆：左圆右波，两张图同高，sin θ 横向对齐 */
+.kv-split.kv-uc { grid-template-columns: minmax(0, 380fr) minmax(0, 620fr); gap: 12px; align-items: stretch; }
+.kv-uc > .kv-canvas { padding: 8px 0; } /* 左右不留内边距：两张图缩放比例完全一致，sin 高度才能横向对齐 */
+@media (max-width: 720px) { .kv-split.kv-uc { grid-template-columns: 1fr; } }
+
+/* 0.2 审美修订 */
+.kv-tex-block { scrollbar-width: none; }
+.kv-tex-block::-webkit-scrollbar { display: none; }
+.kv-panel .kv-tex-block math { font-size: 1.05em; }
+.kv-panel .kv-tex-block + .kv-tex-block { margin-top: 10px; }
+.kv-body.faint { fill-opacity: .06; stroke-opacity: .7; } /* 斜面、平台这类“地形”，不抢主体 */
+.kv-panel .kv-readout { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.kv-ctrls .kv-readout { grid-template-columns: repeat(3, minmax(84px, 1fr)); }
+.kv-special { min-width: 150px; }
+.kv-panel .kv-readout:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; }
+.kv-vec.thick line { stroke-width: 4; }
+.kv-stack > .kv-note:empty { display: none; }
+.kv-transport { flex-wrap: wrap; row-gap: 6px; }
+.kv-transport > .kv-btn, .kv-transport > .kv-toggle { white-space: nowrap; flex: none; }
+.kv-transport > .kv-legend { margin: 0 0 0 6px; }

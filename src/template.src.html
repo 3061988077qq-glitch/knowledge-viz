@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识可视化</title>
+<!-- KVIZ-STYLE -->
+</head>
+<body>
+<main id="kviz-root"></main>
+
+<!-- ↓↓↓ 做新知识点时只改下面这一块配置（必须是合法 JSON） ↓↓↓ -->
+<script type="application/json" id="kviz-config">
+{
+  "title": "矩阵变换",
+  "intuition": "一个 2×2 矩阵就是一条规则：告诉你两个基向量 î、ĵ 落到哪里，整张网格就跟着它们一起变。",
+  "component": "matrix2d",
+  "params": { "matrix": [[1, 1], [0, 1]] },
+  "tryThis": [
+    { "label": "旋转 90°", "set": { "matrix": [[0, -1], [1, 0]] }, "say": "行列式 = 1，面积没变；没有实数特征值，因为每个方向都被转走了。" }
+  ],
+  "points": ["矩阵的两列 = î 和 ĵ 变换后的位置。"]
+}
+</script>
+<!-- ↑↑↑ 只改上面这一块 ↑↑↑ -->
+
+<!-- KVIZ-LIB -->
+</body>
+</html>
